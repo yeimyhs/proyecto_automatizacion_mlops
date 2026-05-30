@@ -1,0 +1,36 @@
+name: Validate and Report
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate-and-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: 3.10
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install flake8 pytest
+
+      - name: Run flake8
+        run: flake8 src/
+
+      - name: Run pytest
+        run: pytest tests/
+
+      - name: DVC pull
+        run: dvc pull || echo "fallback"
+
+      - name: Generate Markdown report
+        run: echo "✅ Tests and validation completed" >> $GITHUB_STEP_SUMMARY
